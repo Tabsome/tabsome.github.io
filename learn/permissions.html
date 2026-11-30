@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tabsome permissions, explained</title>
+<meta name="description" content="Why Tabsome asks for tabs, tab groups, favicon, bookmarks and Supabase access, what each one is used for, and why Chrome's history warning doesn't mean what it sounds like.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07142f; --bg2:#0d2a6b; --ink:#eaf1ff; --muted:#a9b9dc;
+  --glass:rgba(255,255,255,.07); --glass-b:rgba(255,255,255,.16);
+  --blue:#6ea8ff; --good:#7be0b0; --warn:#ff9e8f;
+  --head:"Bricolage Grotesque",Georgia,"Times New Roman",serif;
+  --body:"DM Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;color-scheme:dark}
+body{
+  margin:0;font:400 17px/1.65 var(--body);color:var(--ink);min-height:100vh;
+  background:
+    radial-gradient(900px 600px at 15% -10%,#1d4bb8 0%,transparent 60%),
+    radial-gradient(800px 600px at 95% 10%,#143a8f 0%,transparent 55%),
+    radial-gradient(900px 700px at 50% 110%,#0f3a9c 0%,transparent 60%),
+    linear-gradient(180deg,var(--bg2),var(--bg) 70%);
+  background-attachment:fixed;
+}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:8px}
+.wrap{max-width:860px;margin:0 auto;padding:0 22px}
+header.top{padding:26px 0 0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font:700 20px var(--head);color:var(--ink);text-decoration:none;letter-spacing:.2px}
+.back{font-size:15px;color:var(--muted);text-decoration:none}
+.back:hover{color:var(--ink)}
+.hero{padding:72px 0 36px}
+h1{font:700 clamp(38px,7vw,68px)/1.04 var(--head);margin:0 0 20px;letter-spacing:-1.2px}
+.lede{font-size:clamp(18px,2.4vw,21px);color:var(--muted);max-width:60ch;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:30px 0 0;padding:0;list-style:none}
+.chips a{display:inline-block;padding:8px 15px;border-radius:99px;background:var(--glass);border:1px solid var(--glass-b);color:var(--ink);text-decoration:none;font-size:15px;font-weight:500;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:background .2s}
+.chips a:hover{background:rgba(255,255,255,.14)}
+section{padding:44px 0 0}
+h2{font:700 clamp(27px,4.2vw,38px)/1.15 var(--head);margin:0 0 14px;letter-spacing:-.5px}
+p{margin:0 0 14px;max-width:66ch}
+.glass{background:var(--glass);border:1px solid var(--glass-b);border-radius:22px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 18px 50px rgba(2,8,28,.35)}
+.quote{font-style:italic;color:var(--ink)}
+.banner{display:flex;gap:16px;align-items:flex-start;padding:20px 24px;border-radius:16px;background:#2563eb;color:#fff;box-shadow:0 14px 40px rgba(37,99,235,.35)}
+.banner .ico{flex:none;margin-top:2px}
+.banner h2{font:700 clamp(18px,2.6vw,21px)/1.3 var(--head);letter-spacing:0;margin:0 0 8px;color:#fff}
+.banner p{font-size:16px;margin:0 0 10px;color:#eaf1ff}
+.banner p:last-child{margin:0}
+.banner a{color:#fff;font-weight:600}
+.banner code{background:rgba(255,255,255,.2)}
+.perm{padding:28px 28px 24px;margin:22px 0 0}
+.perm header{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 14px;margin-bottom:6px}
+.perm h2{margin:0;font-size:clamp(26px,4vw,34px)}
+code{font:500 .86em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:rgba(255,255,255,.1);padding:2px 8px;border-radius:7px}
+.tag{font-size:13px;font-weight:600;color:var(--good);border:1px solid rgba(123,224,176,.4);border-radius:99px;padding:2px 11px}
+.perm .what{color:var(--muted);margin-bottom:16px}
+.perm h3{font:700 17px var(--head);margin:18px 0 6px}
+.perm ul{margin:0;padding-left:0;list-style:none}
+.perm li{position:relative;padding:5px 0 5px 28px}
+.perm li::before{content:"";position:absolute;left:4px;top:15px;width:9px;height:9px;border-radius:50%;background:var(--blue);box-shadow:0 0 12px var(--blue)}
+.note{margin-top:16px;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.06);font-size:15.5px;color:var(--muted)}
+.note b{color:var(--ink);font-weight:600}
+.skip{font-size:15.5px;color:var(--muted);margin:16px 0 0}
+details{margin-top:14px}
+summary{cursor:pointer;font-weight:600;list-style:none;padding:12px 0;display:flex;justify-content:space-between;align-items:center;gap:10px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font:500 24px var(--head);color:var(--blue);transition:transform .2s}
+details[open] summary::after{transform:rotate(45deg)}
+.why{padding:28px;margin-top:22px}
+.why ul{margin:0 0 4px;padding-left:20px}
+.why li{margin:6px 0}
+footer{padding:56px 0 64px;color:var(--muted);font-size:15px}
+footer p{max-width:60ch}
+@media(max-width:640px){
+  body{font-size:16.5px}
+  .hero{padding-top:48px}
+  .perm,.why{padding:22px 20px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <a class="brand" href="./">Tabsome</a>
+  <a class="back" href="./">Back to Tabsome</a>
+</header>
+
+<main>
+<div class="hero">
+  <h1>Tabsome permissions, explained</h1>
+  <p class="lede">A few of Tabsome’s features need optional permissions. Here’s what each one is for, what it can and can’t see, and why we ask, in plain English and without fine print gymnastics.</p>
+  <ul class="chips">
+    <li><a href="#history">Chrome’s history warning</a></li>
+    <li><a href="#tabs">Tabs</a></li>
+    <li><a href="#tabgroups">Tab groups</a></li>
+    <li><a href="#favicon">Favicon</a></li>
+    <li><a href="#bookmarks">Bookmarks</a></li>
+    <li><a href="#supabase">Supabase access</a></li>
+    <li><a href="#optional">Why optional?</a></li>
+  </ul>
+</div>
+
+<section id="history" style="padding-top:8px">
+  <div class="banner" role="note">
+    <svg class="ico" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#fff"/><rect x="10.8" y="10.5" width="2.4" height="7" rx="1.2" fill="#2563eb"/><circle cx="12" cy="7.4" r="1.5" fill="#2563eb"/></svg>
+    <div>
+      <h2>Chrome says “read your browsing history.” Tabsome doesn’t read it.</h2>
+      <p>When you enable <code>tabs</code>, Chrome shows that warning even though our button says “Enable Tabs.” The permission lets an extension see details like the title and address of open tabs, and Chrome knows those could in theory be used to piece together where someone has been. So it shows its most cautious wording.</p>
+      <p>Tabsome doesn’t ask for the history permission and doesn’t read your history. Every use of tabs is listed in <a href="#tabs">its card below</a>.</p>
+    </div>
+  </div>
+</section>
+
+<article class="glass perm" id="tabs">
+  <header><h2>Tabs</h2><code>tabs</code><span class="tag">Optional</span></header>
+  <p class="what">The one behind the scary prompt. It lets Tabsome see basic details of your open tabs so your speed dials can feel alive.</p>
+  <h3>What we use it for</h3>
+  <ul>
+    <li><b>Open-tab indicators on speed dials.</b> See that a site is already open, jump to that tab, or close it, straight from the dial.</li>
+    <li><b>Audio indicator with mute and unmute.</b> Know which dial is making noise, and silence it without hunting through tabs.</li>
+    <li><b>Creating dials from tab groups.</b> We read each tab’s title and URL so your group can become a tidy folder of speed dials.</li>
+    <li><b>Library previews and thumbnails.</b> We fetch basic metadata for a saved link: title, description, social preview image and URL.</li>
+  </ul>
+  <div class="note"><b>What Chrome may say:</b> “Read your browsing history.” See <a href="#history">the explanation above</a>.</div>
+  <p class="skip">Skip it and those features stay off. Everything else in Tabsome keeps working.</p>
+</article>
+
+<article class="glass perm" id="tabgroups">
+  <header><h2>Tab groups</h2><code>tabGroups</code><span class="tag">Optional</span></header>
+  <p class="what">Lets Tabsome work with the tab groups you already use.</p>
+  <h3>What we use it for</h3>
+  <ul>
+    <li><b>Listing your active tab groups</b>, so you can pick one.</li>
+    <li><b>Opening links inside an existing group</b> instead of always starting a new one.</li>
+    <li><b>Listing the tabs that belong to a group</b>, which powers turning a group into speed dials.</li>
+  </ul>
+  <p class="skip">Skip it and links can still open in a new group. You just can’t pick an existing one.</p>
+</article>
+
+<article class="glass perm" id="favicon">
+  <header><h2>Favicon</h2><code>favicon</code><span class="tag">Optional</span></header>
+  <p class="what">The small one with a very small job.</p>
+  <h3>What we use it for</h3>
+  <ul>
+    <li><b>Showing each site’s real favicon</b> on speed dials and in your library, the same icon the site itself uses.</li>
+  </ul>
+  <p class="skip">Skip it and Tabsome falls back to other favicon sources. Everything still looks decent.</p>
+</article>
+
+<article class="glass perm" id="bookmarks">
+  <header><h2>Bookmarks</h2><code>bookmarks</code><span class="tag">Optional</span></header>
+  <p class="what">Dead simple. Two features need it, and both are opt-in.</p>
+  <h3>What we use it for</h3>
+  <ul>
+    <li><b>Bookmarks inside Tabsome.</b> See your bookmarks and organise them with the same drag-and-drop feel as speed dials, instead of the browser’s bookmark manager.</li>
+    <li><b>Auto-create a dial when you add a bookmark.</b> A feature you turn on yourself. It isn’t core, and Tabsome doesn’t do it unless you ask.</li>
+  </ul>
+  <div class="note"><b>What Chrome may say:</b> “Read and change your bookmarks.” That’s needed for showing and organising them.</div>
+  <p class="skip">Skip it and your bookmarks stay in the browser, untouched.</p>
+</article>
+
+<article class="glass perm" id="supabase">
+  <header><h2>Supabase access</h2><code>*.supabase.*</code><span class="tag">Optional</span></header>
+  <p class="what">A host permission that lets Tabsome talk straight to our database provider.</p>
+  <h3>What we use it for</h3>
+  <ul>
+    <li><b>Faster sync.</b> Tabsome connects directly to Supabase instead of going through Vercel, which cuts out a middleman and makes syncing quicker.</li>
+  </ul>
+  <div class="note"><b>What Chrome may say:</b> something about reading and changing data on Supabase sites. It’s limited to the Supabase servers Tabsome syncs with, not the sites you browse.</div>
+  <p class="skip">Skip it and sync keeps working through the existing route, just not the fast lane.</p>
+</article>
+
+<section id="optional">
+  <article class="glass why">
+    <h2>Why make them optional?</h2>
+    <p>Mostly because you should only enable what you’ll actually use. But the Supabase one has a backstory.</p>
+    <details>
+      <summary>The long answer, for the curious</summary>
+      <p>We added Supabase access in a later version. When an extension update adds a new required permission, Chrome <b>temporarily disables the extension</b> until the user accepts the change. That would interrupt everyone who already uses Tabsome, and a surprise “your extension stopped working” is nobody’s idea of a good morning.</p>
+      <p>So we made it optional. Existing users keep going without a hiccup, and you can switch it on when you want the faster sync.</p>
+      <ul>
+        <li>Today: you opt in whenever you like.</li>
+        <li>Later: once existing users have migrated, it will move to Tabsome’s regular permissions.</li>
+      </ul>
+    </details>
+  </article>
+</section>
+</main>
+
+<footer>
+  <p>Still unsure about something? Send us a message through the feedback option inside Tabsome. We’d much rather answer a “wait, why?” than have you wonder.</p>
+</footer>
+
+</div>
+</body>
+</html>
