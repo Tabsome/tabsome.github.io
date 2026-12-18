@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Archived Speed Dials – Tabsome</title>
+    <meta name="robots" content="noindex, nofollow">
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
+    <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+
+    <link rel="stylesheet" href="assets/css/tailwind.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="assets/js/config.js"></script>
+    <script src="assets/js/auth.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #9333ea;
+            background-image:
+                linear-gradient(rgba(15, 17, 26, 0.52), rgba(15, 17, 26, 0.72)),
+                url('image/speed-dials.webp'),
+                linear-gradient(to right, #ff5757, #8c52ff);
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            min-height: 100vh;
+        }
+
+        .glass-header {
+            background: rgba(30, 41, 59, 0.88);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .glass-card {
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 16px;
+        }
+
+        .archived-row {
+            background: rgba(15, 23, 42, 0.62);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 14px;
+            transition: all 0.2s ease;
+        }
+
+        .archived-row:hover {
+            background: rgba(15, 23, 42, 0.9);
+            border-color: rgba(236, 72, 153, 0.45);
+            transform: translateY(-1px);
+        }
+
+        .tile-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+            gap: 16px;
+        }
+
+        .archived-tile {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04));
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 18px;
+            padding: 14px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 8px;
+            transition: all 0.22s ease;
+            cursor: pointer;
+            text-decoration: none;
+            color: #fff;
+        }
+
+        .archived-tile:hover {
+            transform: translateY(-3px);
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.19), rgba(255, 255, 255, 0.08));
+            border-color: rgba(255, 255, 255, 0.36);
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
+        }
+
+        .tile-icon-box {
+            width: 56px;
+            height: 56px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            flex-shrink: 0;
+        }
+
+        .glass-input {
+            background-color: rgba(15, 23, 42, 0.72);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+        }
+
+        .glass-input:focus {
+            outline: none;
+            border-color: rgba(192, 132, 252, 0.85);
+            box-shadow: 0 0 0 2px rgba(192, 132, 252, 0.28);
+        }
+
+        .notice-banner {
+            background-color: #fef3c7;
+            color: #78350f;
+            border: 1px solid #f59e0b;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+        }
+    </style>
+</head>
+
+<body class="text-white antialiased flex flex-col min-h-screen">
+
+    <!-- Navbar -->
+    <header class="fixed w-full glass-header z-50">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="index.html" class="flex items-center space-x-3 group">
+                <img src="assets/logo-white.png" alt="Tabsome Logo"
+                    class="w-8 h-8 group-hover:scale-105 transition transform">
+                <span class="text-2xl font-bold tracking-tight">Tabsome</span>
+            </a>
+            <nav class="space-x-8 hidden md:flex items-center">
+                <a href="speed-dials.html" class="hover:text-gray-200 transition text-sm">Speed Dials</a>
+                <a href="widgets.html" class="hover:text-gray-200 transition text-sm">Widgets</a>
+                <a href="roadmap.html" class="hover:text-gray-200 transition text-sm">Roadmap</a>
+            </nav>
+            <div class="flex items-center space-x-3">
+                <div id="tabsomeAuthNav" class="inline-flex items-center"></div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 pt-28 pb-16 px-6 max-w-7xl w-full mx-auto">
+        <!-- Top Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-white/10 mb-6">
+            <div class="flex items-center gap-3">
+                <a href="speed-dials.html"
+                    class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-semibold text-white transition">
+                    <i class="fas fa-arrow-left text-pink-300"></i>
+                    <span>Speed Dials</span>
+                </a>
+                <div>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight flex items-center gap-2">
+                        <i class="fas fa-box-archive text-pink-300 text-xl"></i>
+                        <span>Archived Collections</span>
+                    </h1>
+                    <p class="text-xs text-white/65 mt-0.5">Read-only archive of your previous speed dial snapshots</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Solid Notice / Warning Banner -->
+        <div class="notice-banner mb-6 px-4 py-3.5 flex items-start gap-3 text-xs sm:text-sm">
+            <i class="fas fa-triangle-exclamation text-amber-600 text-base mt-0.5 flex-shrink-0" style="color:#d97706;"></i>
+            <div>
+                <div class="font-bold">Temporary Read-Only Archive</div>
+                <p class="mt-0.5 leading-relaxed">
+                    These archived collections are read-only and cannot be edited. Archived data will be permanently deleted after a limited retention period — please save any links you want to keep.
+                </p>
+            </div>
+        </div>
+
+        <!-- Signed Out View -->
+        <div id="signedOutView" class="hidden glass-card p-8 text-center max-w-md mx-auto mt-12">
+            <i class="fas fa-lock text-3xl text-pink-300 mb-3"></i>
+            <h2 class="text-lg font-bold mb-2">Sign in required</h2>
+            <p class="text-sm text-white/70 mb-5">Sign in to view your archived speed dial collections.</p>
+            <a href="login.html?redirect=archived-speed-dials.html"
+                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-pink-500 hover:bg-pink-600 text-sm font-semibold text-white transition">
+                <i class="fas fa-sign-in-alt"></i>
+                <span>Sign In</span>
+            </a>
+        </div>
+
+        <!-- Error Banner -->
+        <div id="errorBanner" class="hidden mb-4 p-3 rounded-xl bg-red-500/20 border border-red-400/40 text-sm text-red-200"></div>
+
+        <!-- Loading State -->
+        <div id="loadingView" class="hidden py-16 text-center text-sm text-white/70">
+            <i class="fas fa-spinner fa-spin mr-2"></i> Loading archived collections...
+        </div>
+
+        <!-- List View -->
+        <section id="listView" class="hidden space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+                    <div class="relative w-full sm:w-72">
+                        <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-xs pointer-events-none"></i>
+                        <input id="collectionFilterInput" type="text" placeholder="Filter archived collections..."
+                            class="glass-input w-full pl-9 pr-3 py-2 text-xs sm:text-sm" />
+                    </div>
+                    <select id="collectionSortSelect"
+                        class="glass-input px-3 py-2 text-xs sm:text-sm cursor-pointer">
+                        <option value="desc">Latest first</option>
+                        <option value="asc">Oldest first</option>
+                    </select>
+                </div>
+                <span id="listCountLabel" class="text-xs text-white/70"></span>
+            </div>
+
+            <div id="collectionsList" class="space-y-2.5"></div>
+        </section>
+
+        <!-- Detail Tile Grid View -->
+        <section id="detailView" class="hidden space-y-5">
+            <div class="glass-card p-4 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-3 min-w-0">
+                    <button id="backToListBtn" type="button"
+                        class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-semibold text-white transition cursor-pointer">
+                        <i class="fas fa-arrow-left text-pink-300"></i>
+                        <span>All Archived</span>
+                    </button>
+                    <div class="min-w-0">
+                        <h2 id="detailTitle" class="text-lg font-bold truncate"></h2>
+                        <p id="detailId" class="text-xs text-white/60 font-mono truncate"></p>
+                    </div>
+                </div>
+
+                <!-- Search speed dials inside this collection -->
+                <div class="relative w-full sm:w-72">
+                    <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-xs pointer-events-none"></i>
+                    <input id="tileSearchInput" type="text" placeholder="Search speed dials in collection..."
+                        class="glass-input w-full pl-9 pr-8 py-2 text-xs sm:text-sm" />
+                    <button id="clearTileSearchBtn" type="button"
+                        class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white text-xs cursor-pointer">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Breadcrumbs -->
+            <div id="breadcrumbsBar" class="hidden flex flex-wrap items-center gap-2 text-xs text-white/80"></div>
+
+            <!-- Tile Grid -->
+            <div id="tilesGrid" class="tile-grid"></div>
+            <div id="tilesEmpty" class="hidden glass-card p-10 text-center text-sm text-white/65">
+                No speed dials found.
+            </div>
+        </section>
+    </main>
+
+    <script>
+        (function () {
+            'use strict';
+
+            const signedOutView = document.getElementById('signedOutView');
+            const loadingView = document.getElementById('loadingView');
+            const errorBanner = document.getElementById('errorBanner');
+            const listView = document.getElementById('listView');
+            const detailView = document.getElementById('detailView');
+            const collectionsList = document.getElementById('collectionsList');
+            const listCountLabel = document.getElementById('listCountLabel');
+            const collectionFilterInput = document.getElementById('collectionFilterInput');
+            const collectionSortSelect = document.getElementById('collectionSortSelect');
+            const backToListBtn = document.getElementById('backToListBtn');
+            const detailTitle = document.getElementById('detailTitle');
+            const detailId = document.getElementById('detailId');
+            const tileSearchInput = document.getElementById('tileSearchInput');
+            const clearTileSearchBtn = document.getElementById('clearTileSearchBtn');
+            const breadcrumbsBar = document.getElementById('breadcrumbsBar');
+            const tilesGrid = document.getElementById('tilesGrid');
+            const tilesEmpty = document.getElementById('tilesEmpty');
+
+            let allCollections = [];
+            let activeCollection = null;
+            let folderStack = [];
+
+            function showError(msg) {
+                if (!msg) {
+                    errorBanner.classList.add('hidden');
+                    errorBanner.textContent = '';
+                } else {
+                    errorBanner.textContent = msg;
+                    errorBanner.classList.remove('hidden');
+                }
+            }
+
+            function escapeHtml(str) {
+                return String(str || '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;');
+            }
+
+            function getItemName(item) {
+                const raw = item?.name ?? item?.title;
+                return typeof raw === 'string' && raw.trim() ? raw.trim() : 'Untitled';
+            }
+
+            function getItemImage(item) {
+                const candidates = [item?.coverUrl, item?.cover_url, item?.image, item?.faviconUrl, item?.favicon_url];
+                for (const c of candidates) {
+                    if (typeof c === 'string' && c.trim()) return c.trim();
+                }
+                return null;
+            }
+
+            function getHostname(url) {
+                if (!url) return '';
+                try {
+                    return new URL(url).hostname.replace(/^www\./, '');
+                } catch {
+                    return url;
+                }
+            }
+
+            function flattenItems(items, out = []) {
+                if (!Array.isArray(items)) return out;
+                for (const item of items) {
+                    if (!item || typeof item !== 'object') continue;
+                    out.push(item);
+                    if (Array.isArray(item.children)) {
+                        flattenItems(item.children, out);
+                    }
+                }
+                return out;
+            }
+
+            function formatDateTime(iso) {
+                if (!iso) return '—';
+                const d = new Date(iso);
+                if (Number.isNaN(d.getTime())) return '—';
+                return d.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+            }
+
+            function renderList() {
+                const q = (collectionFilterInput.value || '').trim().toLowerCase();
+                const sortDir = collectionSortSelect.value === 'asc' ? 1 : -1;
+                const filtered = (q
+                    ? allCollections.filter((c) =>
+                        (c.name || '').toLowerCase().includes(q) ||
+                        (c.id || '').toLowerCase().includes(q)
+                    )
+                    : allCollections.slice()
+                ).sort((a, b) => {
+                    const ta = new Date(a.updatedAt || a.createdAt || 0).getTime() || 0;
+                    const tb = new Date(b.updatedAt || b.createdAt || 0).getTime() || 0;
+                    return (ta - tb) * sortDir;
+                });
+
+                listCountLabel.textContent = `${filtered.length} ${filtered.length === 1 ? 'collection' : 'collections'}`;
+                collectionsList.innerHTML = '';
+
+                if (filtered.length === 0) {
+                    collectionsList.innerHTML = '<div class="glass-card p-8 text-center text-sm text-white/65">No archived collections found.</div>';
+                    return;
+                }
+
+                for (const col of filtered) {
+                    const row = document.createElement('button');
+                    row.type = 'button';
+                    row.className = 'archived-row w-full px-4 py-3.5 flex items-center justify-between gap-4 text-left cursor-pointer';
+                    const colorDot = col.color
+                        ? `<span class="w-2.5 h-2.5 rounded-full flex-shrink-0" style="background:${escapeHtml(col.color)}"></span>`
+                        : '<i class="fas fa-folder text-pink-300 text-sm flex-shrink-0"></i>';
+                    const deletedBadge = col.deletedAt
+                        ? '<span class="px-2 py-0.5 rounded bg-white/10 text-[10px] uppercase tracking-wider text-white/70">deleted</span>'
+                        : '';
+
+                    row.innerHTML = `
+                        <div class="flex items-center gap-3 min-w-0">
+                            ${colorDot}
+                            <div class="min-w-0">
+                                <div class="font-semibold text-sm text-white truncate flex items-center gap-2">
+                                    <span>${escapeHtml(col.name || 'Untitled')}</span>
+                                    ${deletedBadge}
+                                </div>
+                                <div class="text-xs text-white/55 font-mono truncate">${escapeHtml(col.id)}</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3 flex-shrink-0">
+                            <span class="text-xs text-white/70 whitespace-nowrap">${escapeHtml(formatDateTime(col.updatedAt || col.createdAt))}</span>
+                            <i class="fas fa-chevron-right text-white/40 text-xs"></i>
+                        </div>
+                    `;
+                    row.addEventListener('click', () => openCollection(col.id));
+                    collectionsList.appendChild(row);
+                }
+            }
+
+            function renderBreadcrumbs() {
+                if (folderStack.length === 0 || (tileSearchInput.value || '').trim()) {
+                    breadcrumbsBar.classList.add('hidden');
+                    breadcrumbsBar.innerHTML = '';
+                    return;
+                }
+
+                breadcrumbsBar.classList.remove('hidden');
+                breadcrumbsBar.innerHTML = '';
+
+                const rootBtn = document.createElement('button');
+                rootBtn.type = 'button';
+                rootBtn.className = 'px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 cursor-pointer';
+                rootBtn.textContent = 'Root';
+                rootBtn.addEventListener('click', () => {
+                    folderStack = [];
+                    renderTiles();
+                });
+                breadcrumbsBar.appendChild(rootBtn);
+
+                folderStack.forEach((folder, idx) => {
+                    const sep = document.createElement('span');
+                    sep.className = 'text-white/40';
+                    sep.textContent = '/';
+                    breadcrumbsBar.appendChild(sep);
+
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = idx === folderStack.length - 1
+                        ? 'px-2.5 py-1 rounded-lg bg-pink-500/25 border border-pink-400/40 font-semibold'
+                        : 'px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 cursor-pointer';
+                    btn.textContent = folder.name;
+                    btn.addEventListener('click', () => {
+                        folderStack = folderStack.slice(0, idx + 1);
+                        renderTiles();
+                    });
+                    breadcrumbsBar.appendChild(btn);
+                });
+            }
+
+            function renderTiles() {
+                renderBreadcrumbs();
+                tilesGrid.innerHTML = '';
+
+                const allItems = Array.isArray(activeCollection?.content) ? activeCollection.content : [];
+                const q = (tileSearchInput.value || '').trim().toLowerCase();
+                clearTileSearchBtn.classList.toggle('hidden', !q);
+
+                let visibleItems = [];
+                if (q) {
+                    const flat = flattenItems(allItems);
+                    visibleItems = flat.filter((item) => {
+                        const name = getItemName(item).toLowerCase();
+                        const url = String(item.url || '').toLowerCase();
+                        return name.includes(q) || url.includes(q);
+                    });
+                } else if (folderStack.length === 0) {
+                    const hasParents = allItems.some((i) => i && (i.parentId || i.parent_id));
+                    visibleItems = hasParents
+                        ? allItems.filter((i) => i && !(i.parentId || i.parent_id))
+                        : allItems;
+                } else {
+                    const current = folderStack[folderStack.length - 1];
+                    visibleItems = Array.isArray(current.children)
+                        ? current.children
+                        : allItems.filter((i) => i && (i.parentId ?? i.parent_id) === current.id);
+                }
+
+                if (visibleItems.length === 0) {
+                    tilesEmpty.classList.remove('hidden');
+                    return;
+                }
+                tilesEmpty.classList.add('hidden');
+
+                visibleItems.forEach((item, idx) => {
+                    if (!item || typeof item !== 'object') return;
+                    const isFolder = item.type === 'folder' || Array.isArray(item.children);
+                    const name = getItemName(item);
+                    const img = getItemImage(item);
+                    const bgColor = item.bgColor ?? item.bg_color ?? '';
+                    const shortName = item.shortName ?? item.short_name ?? name.slice(0, 2).toUpperCase();
+                    const isDeleted = Boolean(item.deletedAt || item.deleted_at);
+
+                    if (isFolder) {
+                        const childCount = Array.isArray(item.children)
+                            ? item.children.length
+                            : allItems.filter((c) => c && (c.parentId ?? c.parent_id) === item.id).length;
+
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = `archived-tile ${isDeleted ? 'opacity-50' : ''}`;
+                        btn.innerHTML = `
+                            <div class="tile-icon-box" ${bgColor ? `style="background:${escapeHtml(bgColor)}"` : ''}>
+                                <i class="fas fa-folder text-2xl text-pink-300"></i>
+                            </div>
+                            <div class="w-full text-xs font-semibold truncate">${escapeHtml(name)}</div>
+                            <div class="text-[11px] text-white/60">${childCount} ${childCount === 1 ? 'item' : 'items'}</div>
+                        `;
+                        btn.addEventListener('click', () => {
+                            tileSearchInput.value = '';
+                            folderStack.push({
+                                id: item.id || String(idx),
+                                name,
+                                children: Array.isArray(item.children) ? item.children : undefined,
+                            });
+                            renderTiles();
+                        });
+                        tilesGrid.appendChild(btn);
+                        return;
+                    }
+
+                    const href = typeof item.url === 'string' && item.url.trim() ? item.url.trim() : '';
+                    const a = document.createElement('a');
+                    a.className = `archived-tile ${isDeleted ? 'opacity-50' : ''}`;
+                    a.href = href || '#';
+                    if (href) {
+                        a.target = '_blank';
+                        a.rel = 'noopener noreferrer';
+                    } else {
+                        a.addEventListener('click', (e) => e.preventDefault());
+                    }
+
+                    const iconHtml = img
+                        ? `<img src="${escapeHtml(img)}" alt="${escapeHtml(name)}" class="w-full h-full object-cover" />`
+                        : `<span class="text-sm font-bold text-white">${escapeHtml(shortName)}</span>`;
+
+                    a.innerHTML = `
+                        <div class="tile-icon-box" ${bgColor ? `style="background:${escapeHtml(bgColor)}"` : ''}>
+                            ${iconHtml}
+                        </div>
+                        <div class="w-full text-xs font-semibold truncate">${escapeHtml(name)}</div>
+                        ${href ? `<div class="w-full text-[11px] text-white/55 truncate">${escapeHtml(getHostname(href))}</div>` : ''}
+                    `;
+                    tilesGrid.appendChild(a);
+                });
+            }
+
+            async function loadList() {
+                showError('');
+                listView.classList.add('hidden');
+                detailView.classList.add('hidden');
+                signedOutView.classList.add('hidden');
+                loadingView.classList.remove('hidden');
+
+                try {
+                    const res = await window.TabsomeAuth.apiFetch(
+                        `${window.TabsomeAuth.apiUrl}/api/v3/users/me/collections/archived`
+                    );
+                    const json = await res.json();
+                    if (!res.ok || !json.success) {
+                        throw new Error(json.error?.message || 'Failed to load archived collections');
+                    }
+                    allCollections = json.data || [];
+                    loadingView.classList.add('hidden');
+                    listView.classList.remove('hidden');
+                    renderList();
+                } catch (err) {
+                    loadingView.classList.add('hidden');
+                    showError(err.message || 'Failed to load archived collections');
+                }
+            }
+
+            async function openCollection(id) {
+                showError('');
+                listView.classList.add('hidden');
+                detailView.classList.add('hidden');
+                loadingView.classList.remove('hidden');
+                folderStack = [];
+                tileSearchInput.value = '';
+
+                try {
+                    const res = await window.TabsomeAuth.apiFetch(
+                        `${window.TabsomeAuth.apiUrl}/api/v3/users/me/collections/archived?id=${encodeURIComponent(id)}`
+                    );
+                    const json = await res.json();
+                    if (!res.ok || !json.success) {
+                        throw new Error(json.error?.message || 'Failed to load collection');
+                    }
+                    activeCollection = json.data;
+                    detailTitle.textContent = activeCollection.name || 'Untitled';
+                    detailId.textContent = activeCollection.id || '';
+                    loadingView.classList.add('hidden');
+                    detailView.classList.remove('hidden');
+                    renderTiles();
+                } catch (err) {
+                    loadingView.classList.add('hidden');
+                    listView.classList.remove('hidden');
+                    showError(err.message || 'Failed to load collection');
+                }
+            }
+
+            collectionFilterInput.addEventListener('input', renderList);
+            collectionSortSelect.addEventListener('change', renderList);
+            tileSearchInput.addEventListener('input', renderTiles);
+            clearTileSearchBtn.addEventListener('click', () => {
+                tileSearchInput.value = '';
+                renderTiles();
+            });
+            backToListBtn.addEventListener('click', () => {
+                activeCollection = null;
+                folderStack = [];
+                detailView.classList.add('hidden');
+                listView.classList.remove('hidden');
+            });
+
+            async function bootstrap() {
+                if (!window.TabsomeAuth) return;
+                await window.TabsomeAuth.init();
+                const user = await window.TabsomeAuth.getUser();
+                if (!user) {
+                    loadingView.classList.add('hidden');
+                    signedOutView.classList.remove('hidden');
+                } else {
+                    await loadList();
+                }
+
+                window.TabsomeAuth.onAuthStateChange((u) => {
+                    if (!u) {
+                        listView.classList.add('hidden');
+                        detailView.classList.add('hidden');
+                        loadingView.classList.add('hidden');
+                        signedOutView.classList.remove('hidden');
+                    } else if (allCollections.length === 0 && !activeCollection) {
+                        loadList();
+                    }
+                });
+            }
+
+            bootstrap();
+        })();
+    </script>
+</body>
+
+</html>
