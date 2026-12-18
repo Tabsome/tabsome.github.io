@@ -18,7 +18,7 @@
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="assets/js/config.js"></script>
+    <script src="assets/js/config.js?v=2"></script>
     <script src="assets/js/auth.js"></script>
 
     <style>
@@ -538,6 +538,14 @@
                 });
             }
 
+            function getApiBaseUrl() {
+                const base = window.TabsomeAuth?.apiUrl || 'https://tabsome.vercel.app';
+                if (window.location.hostname === 'tabsome.github.io' && base.startsWith('http://localhost')) {
+                    return window.TabsomeConfig?.PROD_API_URL || 'https://tabsome.vercel.app';
+                }
+                return base;
+            }
+
             async function loadList() {
                 showError('');
                 listView.classList.add('hidden');
@@ -547,7 +555,7 @@
 
                 try {
                     const res = await window.TabsomeAuth.apiFetch(
-                        `${window.TabsomeAuth.apiUrl}/api/v3/users/me/collections/archived`
+                        `${getApiBaseUrl()}/api/v3/users/me/collections/archived`
                     );
                     const json = await res.json();
                     if (!res.ok || !json.success) {
@@ -573,7 +581,7 @@
 
                 try {
                     const res = await window.TabsomeAuth.apiFetch(
-                        `${window.TabsomeAuth.apiUrl}/api/v3/users/me/collections/archived?id=${encodeURIComponent(id)}`
+                        `${getApiBaseUrl()}/api/v3/users/me/collections/archived?id=${encodeURIComponent(id)}`
                     );
                     const json = await res.json();
                     if (!res.ok || !json.success) {
